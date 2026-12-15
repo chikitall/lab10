@@ -1,0 +1,48 @@
+@startuml
+!include стиль.puml
+hide footbox
+skinparam maxMessageSize 280
+skinparam responseMessageBelowArrow true
+
+actor "Научный сотрудник\n(или преподаватель)" as User
+participant "консоль :\nКонсольноеПриложение" as Console
+participant "университет :\nУниверситет" as University
+participant "исследователь :\nНаучныйСотрудник" as Researcher
+
+loop пользователь выбирает учёт участия (пункт 2)
+  User -> Console : Выбрать «Учесть участие»
+  activate Console
+  Console -> User : Запросить код, проект и часы
+  User --> Console : код, названиеПроекта, строкаЧасов
+
+  alt часы не преобразуются в int
+    Console --> User : Ошибка: введите целое число часов
+  else часы преобразованы в int
+    Console -> University : учестьУчастие(код, названиеПроекта, часы)
+
+    alt нет научного сотрудника, нет проекта или часы <= 0
+      University --> Console : IllegalArgumentException (причина)
+      Console --> User : Сообщение с причиной ошибки
+    else научный сотрудник и проект найдены, часы > 0
+      University -> Researcher : добавитьУчастие(проект, часы)
+
+      alt участие в этом проекте уже учтено
+        Researcher --> University : IllegalArgumentException
+        University --> Console : IllegalArgumentException
+        Console --> User : Ошибка: участие уже учтено
+      else участие в проекте отсутствует
+        create participant "участие :\nУчастие" as Participation
+        Researcher -> Participation : Участие(проект, часы)
+        note over Researcher, Participation
+          Участие сохранено для этого
+          сотрудника и проекта.
+        end note
+        Researcher --> University : участие
+        University --> Console : участие
+        Console --> User : Участие учтено: проект и часы
+      end
+    end
+  end
+  deactivate Console
+end
+@enduml

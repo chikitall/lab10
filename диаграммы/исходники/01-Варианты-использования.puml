@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+!include стиль.puml
+left to right direction
+skinparam nodesep 44
+skinparam ranksep 44
+
+actor "Сотрудник" as Employee
+actor "Административный\nсотрудник" as Admin
+actor "Научный\nсотрудник" as Researcher
+actor "Преподаватель" as Lecturer
+actor "Декан" as Dean
+
+Admin --|> Employee
+Researcher --|> Employee
+Lecturer --|> Researcher
+Dean --|> Employee
+
+rectangle "Университетская информационная система" {
+  usecase "Просмотреть сведения\nоб университете" as Overview
+  usecase "Учесть участие сотрудника\nв проекте" as Participation
+}
+
+Employee -- Overview
+Researcher -- Participation
+
+note bottom of Dean
+  Декан — дополнительная
+  роль сотрудника любого типа.
+end note
+@enduml
