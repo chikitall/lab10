@@ -2,8 +2,8 @@
 !pragma layout smetana
 !include стиль.puml
 left to right direction
-skinparam nodesep 44
-skinparam ranksep 44
+skinparam nodesep 42
+skinparam ranksep 48
 
 actor "Сотрудник" as Employee
 actor "Административный\nсотрудник" as Admin
@@ -18,14 +18,28 @@ Dean --|> Employee
 
 rectangle "Университетская информационная система" {
   usecase "Просмотреть сведения\nоб университете" as Overview
+  usecase "Просмотреть факультеты,\nкафедры и деканов" as Structure
+  usecase "Просмотреть реестр\nсотрудников" as Staff
+  usecase "Просмотреть проекты\nи часы участия" as Projects
+  usecase "Просмотреть курсы\nи недельную нагрузку" as Courses
   usecase "Учесть участие сотрудника\nв проекте" as Participation
+
+  Overview ..> Structure : <<include>>
+  Overview ..> Staff : <<include>>
+  Overview ..> Projects : <<include>>
+  Overview ..> Courses : <<include>>
 }
 
 Employee -- Overview
+Admin -- Staff
+Admin -- Structure
+Dean -- Structure
+Researcher -- Projects
 Researcher -- Participation
+Lecturer -- Courses
 
 note bottom of Dean
-  Декан — дополнительная
-  роль сотрудника любого типа.
+  Декан — дополнительная роль
+  сотрудника любого типа.
 end note
 @enduml
